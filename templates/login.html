@@ -1,0 +1,547 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+/* Override base styles for full screen login */
+body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #f4f7f6 !important;
+    height: 100vh;
+    overflow: hidden;
+}
+.app-shell { display: block !important; height: 100vh; }
+.container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; height: 100vh; }
+.sidebar { display: none !important; }
+
+.login-split-page {
+    display: flex;
+    height: 100vh;
+    width: 100%;
+    font-family: 'Outfit', 'Inter', sans-serif;
+    position: relative;
+    padding-bottom: 40px; /* Space for the footer */
+    box-sizing: border-box;
+    background: #f4f6f8;
+}
+
+/* Left Panel */
+.login-left {
+    flex: 5.5;
+    background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%); /* Similar to the blue abstract background */
+    position: relative;
+    padding: 3rem 4rem;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 2;
+}
+
+.login-left::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle at center, rgba(255,255,255,0.1) 0%, transparent 40%);
+    animation: pulseBg 4s infinite alternate;
+}
+
+@keyframes pulseBg {
+    from { transform: scale(1); }
+    to { transform: scale(1.15); }
+}
+
+.brand-badge {
+    background: white;
+    color: #1e3c72;
+    padding: 0.8rem 1.5rem;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 2.5rem;
+    align-self: flex-start;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    gap: 10px;
+}
+
+.login-left h1 {
+    font-size: 3.2rem;
+    font-weight: 800;
+    margin-top: 0;
+    margin-bottom: 1rem;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.login-left > p {
+    font-size: 1.15rem;
+    margin-bottom: 3rem;
+    color: rgba(255,255,255,0.9);
+    max-width: 85%;
+    line-height: 1.5;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    z-index: 1;
+}
+
+.feature-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    transition: 0.3s;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.feature-card:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.feature-icon {
+    background: rgba(255,255,255,0.2);
+    width: 50px;
+    height: 50px;
+    min-width: 50px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+.feature-text {
+    flex: 1;
+}
+
+.feature-text h3 {
+    margin: 0 0 0.3rem 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.feature-text p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.8);
+    line-height: 1.3;
+}
+
+/* Right Panel */
+.login-right {
+    flex: 4.5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    z-index: 1;
+}
+
+.login-card-new {
+    background: white;
+    padding: 3rem;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+    width: 100%;
+    max-width: 440px;
+    z-index: 2;
+    position: relative;
+}
+
+.right-logo {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+.right-logo h2 {
+    color: #1a365d;
+    font-size: 2.8rem;
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+.right-logo .sub {
+    color: #e53e3e;
+    font-weight: 800;
+}
+.right-logo .empowering {
+    color: #2b6cb0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-top: -2px;
+}
+
+.role-tabs {
+    display: flex;
+    background: #edf2f7;
+    border-radius: 50px;
+    padding: 0.4rem;
+    margin-bottom: 2rem;
+}
+
+.role-tab {
+    flex: 1;
+    text-align: center;
+    padding: 0.8rem;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 700;
+    color: #718096;
+    transition: 0.3s;
+    font-size: 0.95rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.role-tab.active {
+    background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+    color: white;
+    box-shadow: 0 4px 10px rgba(0, 184, 148, 0.3);
+}
+
+.role-tab:not(.active):hover {
+    background: #e2e8f0;
+}
+
+.form-group-new {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.form-group-new .icon {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    background: #2b6cb0;
+    color: white;
+    width: 50px;
+    border-radius: 12px 0 0 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+}
+
+.form-group-new input, .form-group-new select {
+    width: 100%;
+    padding: 1.1rem 1rem 1.1rem 65px;
+    border: 1px solid #cbd5e0;
+    border-radius: 12px;
+    font-size: 1rem;
+    transition: 0.3s;
+    box-sizing: border-box;
+    font-family: inherit;
+    color: #2d3748;
+}
+
+.form-group-new input:focus, .form-group-new select:focus {
+    border-color: #2b6cb0;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.1);
+}
+
+.btn-new-login {
+    width: 100%;
+    padding: 1.1rem;
+    background: #2b6cb0;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: 0.3s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-new-login:hover {
+    background: #1a365d;
+    box-shadow: 0 10px 20px rgba(43, 108, 176, 0.3);
+    transform: translateY(-2px);
+}
+
+.login-bottom-text {
+    position: fixed;
+    bottom: 0; left: 0; width: 100%;
+    text-align: center;
+    padding: 12px;
+    background: #1a365d;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 400;
+    z-index: 100;
+}
+
+/* FAST Background Animations */
+.particles {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+}
+.particles span {
+    position: absolute;
+    display: block;
+    background: rgba(255, 255, 255, 0.4);
+    bottom: -150px;
+    box-shadow: 0 0 15px rgba(255,255,255,0.2);
+}
+.particles span:nth-child(1) { left: 15%; width: 40px; height: 40px; animation: moveParticles 8s linear infinite; }
+.particles span:nth-child(2) { left: 35%; width: 20px; height: 20px; animation: moveParticles 5s linear infinite 2s; }
+.particles span:nth-child(3) { left: 65%; width: 50px; height: 50px; animation: moveParticles 10s linear infinite 1s; }
+.particles span:nth-child(4) { left: 85%; width: 25px; height: 25px; animation: moveParticles 6s linear infinite 3s; }
+.particles span:nth-child(5) { left: 50%; width: 60px; height: 60px; animation: moveParticles 12s linear infinite 0s; }
+.particles span:nth-child(6) { left: 5%; width: 30px; height: 30px; animation: moveParticles 7s linear infinite 4s; }
+.particles span:nth-child(7) { left: 75%; width: 45px; height: 45px; animation: moveParticles 9s linear infinite 1.5s; }
+
+@keyframes moveParticles {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; border-radius: 0; }
+    100% { transform: translateY(-1200px) rotate(720deg); opacity: 0; border-radius: 50%; }
+}
+
+.animated-blobs {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+}
+.blob {
+    position: absolute;
+    filter: blur(60px);
+    border-radius: 50%;
+    opacity: 0.6;
+}
+.blob-1 {
+    width: 350px; height: 350px;
+    background: rgba(43, 88, 118, 0.5);
+    top: 10%; left: 10%;
+    animation: driftBlob 6s infinite alternate ease-in-out;
+}
+.blob-2 {
+    width: 450px; height: 450px;
+    background: rgba(108, 92, 231, 0.4);
+    bottom: 5%; right: 5%;
+    animation: driftBlob 8s infinite alternate ease-in-out 1s;
+}
+.blob-3 {
+    width: 250px; height: 250px;
+    background: rgba(0, 184, 148, 0.4);
+    top: 30%; right: 40%;
+    animation: driftBlob 7s infinite alternate ease-in-out 2s;
+}
+
+@keyframes driftBlob {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(80px, -80px) scale(1.15); }
+}
+
+/* Responsiveness */
+@media (max-width: 1024px) {
+    .login-split-page { flex-direction: column; height: auto; overflow: visible; padding-bottom: 50px;}
+    body { height: auto; overflow-y: auto; }
+    .container { height: auto !important; }
+    .login-left { flex: none; padding: 3rem 2rem; }
+    .login-right { flex: none; padding: 3rem 1rem; }
+}
+@media (max-width: 768px) {
+    .features-grid { grid-template-columns: 1fr; }
+    .login-left h1 { font-size: 2.2rem; }
+}
+
+.input-label {
+    display: block;
+    text-align: left;
+    margin-bottom: 8px;
+    font-weight: 700;
+    color: #4a5568;
+    font-size: 0.9rem;
+}
+</style>
+
+<div class="login-split-page">
+    <div class="login-left">
+        <!-- FAST Particle Effect Overlay -->
+        <div class="particles">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        
+        <div class="brand-badge" style="z-index: 1;">
+            🏢 CallCentre Pro
+        </div>
+        <h1 style="z-index: 1;">Welcome to CallCentre Pro</h1>
+        <p style="z-index: 1;">Our Ultimate Smart Call Center Solution for Complete Operations & Management Excellence</p>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">👥</div>
+                <div class="feature-text">
+                    <h3>Employee Management</h3>
+                    <p>Complete data management with advanced analytics</p>
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📞</div>
+                <div class="feature-text">
+                    <h3>Smart Call Simulator</h3>
+                    <p>Real-time mock calls for employees & staff</p>
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <div class="feature-text">
+                    <h3>Performance Reports</h3>
+                    <p>Efficient metric system with automated scoring</p>
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">👔</div>
+                <div class="feature-text">
+                    <h3>Team Lead System</h3>
+                    <p>Streamlined employee guidance program</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="login-right">
+        <!-- FAST Floating Blob Overlay for Right Side -->
+        <div class="animated-blobs">
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
+            <div class="blob blob-3"></div>
+        </div>
+        
+        <div class="login-card-new">
+            <div class="right-logo">
+                <h2>Call<span class="sub">PRO</span></h2>
+                <div class="empowering">EMPOWERING SUPPORT</div>
+            </div>
+            
+            <div class="role-tabs">
+                <div class="role-tab active" id="tab-employee" onclick="setRole('employee')">
+                    👩‍💻 Employee
+                </div>
+                <div class="role-tab" id="tab-lead" onclick="setRole('lead')">
+                    👔 Team Lead
+                </div>
+            </div>
+            
+            <form action="{{ url_for('login') }}" method="POST" id="loginForm" autocomplete="off">
+                <input type="hidden" name="role" id="roleInput" value="employee">
+                
+                <div class="form-group-new">
+                    <label class="input-label" id="usernameLabel">Employee ID</label>
+                    <div class="input-wrapper">
+                        <div class="icon">🆔</div>
+                        <input type="text" name="username" placeholder="e.g. EMP123" required autocomplete="off">
+                    </div>
+                </div>
+                
+                <div class="form-group-new" id="leadSelectGroup">
+                    <label class="input-label">Team Lead</label>
+                    <div class="input-wrapper">
+                        <div class="icon">👥</div>
+                        <select name="lead_username">
+                            {% if leads %}
+                                {% for lead in leads %}
+                                    <option value="{{ lead.username }}">{{ lead.username }}</option>
+                                {% endfor %}
+                            {% else %}
+                                <option value="admin">Admin (Default)</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group-new">
+                    <label class="input-label" id="passwordLabel">Password</label>
+                    <div class="input-wrapper">
+                        <div class="icon">🔒</div>
+                        <input type="password" name="password" placeholder="Enter Password" required autocomplete="new-password">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-new-login" id="submitBtn">
+                    ➔ Create or Login as Employee
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="login-bottom-text">
+        © 2026 Designed by Innovation Hub - CallCentre Pro. All rights reserved.
+    </div>
+</div>
+
+<script>
+function setRole(role) {
+    document.getElementById('roleInput').value = role;
+    
+    // Update tabs
+    document.getElementById('tab-employee').classList.remove('active');
+    document.getElementById('tab-lead').classList.remove('active');
+    document.getElementById('tab-' + role).classList.add('active');
+    
+    // Update form elements
+    const leadGroup = document.getElementById('leadSelectGroup');
+    const submitBtn = document.getElementById('submitBtn');
+    const usernameInput = document.querySelector('input[name="username"]');
+    const usernameLabel = document.getElementById('usernameLabel');
+    const passwordLabel = document.getElementById('passwordLabel');
+    
+    if (role === 'employee') {
+        leadGroup.style.display = 'block';
+        submitBtn.innerHTML = '➔ Create or Login as Employee';
+        usernameInput.placeholder = 'e.g. EMP123';
+        usernameLabel.innerHTML = 'Employee ID';
+        passwordLabel.innerHTML = 'Password';
+    } else {
+        leadGroup.style.display = 'none';
+        submitBtn.innerHTML = '➔ Create or Login as Team Lead';
+        usernameInput.placeholder = 'e.g. LEAD456';
+        usernameLabel.innerHTML = 'Team Lead ID';
+        passwordLabel.innerHTML = 'Password';
+    }
+}
+
+// Hide sidebar if we loaded inside base template
+document.addEventListener('DOMContentLoaded', () => {
+    const sidebar = document.querySelector('.sidebar');
+    if (sidebar) sidebar.style.display = 'none';
+    
+    const appShell = document.querySelector('.app-shell');
+    if (appShell) appShell.style.display = 'block';
+    
+    const container = document.querySelector('.container');
+    if (container) {
+        container.style.maxWidth = '100%';
+        container.style.margin = '0';
+        container.style.padding = '0';
+    }
+});
+</script>
+{% endblock %}

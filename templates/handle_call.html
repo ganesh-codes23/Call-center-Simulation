@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+.call-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+.call-header h2 {
+    color: #1a365d;
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin: 0;
+}
+.live-timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #fed7d7;
+    color: #c53030;
+    padding: 0.8rem 1.5rem;
+    border-radius: 50px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-top: 1rem;
+    box-shadow: 0 4px 15px rgba(229, 62, 62, 0.2);
+    font-family: monospace;
+}
+.dot {
+    width: 12px; height: 12px;
+    background: #e53e3e;
+    border-radius: 50%;
+    animation: blink 1s infinite alternate;
+}
+@keyframes blink {
+    0% { opacity: 0.3; transform: scale(0.8); }
+    100% { opacity: 1; transform: scale(1.2); }
+}
+
+.action-card {
+    background: white;
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+    position: relative;
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+.scenario-box {
+    background: #ebf8ff;
+    padding: 1.5rem;
+    border-left: 5px solid #3182ce;
+    border-radius: 12px;
+    margin: 1.5rem 0;
+    font-size: 1.2rem;
+    color: #2b6cb0;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.btn-response {
+    padding: 1.2rem;
+    border-radius: 14px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+</style>
+
+<div style="max-width: 650px; margin: 0 auto; padding-top: 2rem;">
+    <div class="call-header">
+        <h2>📞 Active Incoming Call</h2>
+        <div class="live-timer">
+            <div class="dot"></div>
+            <span id="call-timer">00:00</span>
+        </div>
+    </div>
+    
+    <div class="action-card">
+        <h3 style="margin-top: 0; color: #718096; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px;">Customer's Query</h3>
+        
+        <div class="scenario-box">
+            "{{ scenario }}"
+        </div>
+        
+        <p style="color: #a0aec0; margin-bottom: 1.5rem; font-size: 0.95rem;">Select the most appropriate professional response below:</p>
+        
+        <form action="{{ url_for('handle_call') }}" method="POST" style="display: flex; flex-direction: column; gap: 1rem;">
+            <button type="submit" name="result" value="Resolved" class="btn btn-success btn-response" style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);">
+                ✅ We will rectify it and resolve your issue
+            </button>
+            <button type="submit" name="result" value="Escalated" class="btn btn-warning btn-response" style="background: linear-gradient(135deg, #ecc94b 0%, #d69e2e 100%);">
+                ⚠️ You may have a fault on your end - we'll guide you
+            </button>
+            <button type="submit" name="result" value="Pending" class="btn btn-info btn-response" style="background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);">
+                🙏 Sorry for the trouble, let me assist further
+            </button>
+            <button type="submit" name="result" value="Failed" class="btn btn-fail btn-response" style="background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);">
+                ❌ Decline the call and end interaction
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    let seconds = 0;
+    const timerDisplay = document.getElementById('call-timer');
+    
+    setInterval(() => {
+        seconds++;
+        const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const s = String(seconds % 60).padStart(2, '0');
+        timerDisplay.textContent = `${m}:${s}`;
+    }, 1000);
+</script>
+{% endblock %}

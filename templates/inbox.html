@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+.inbox-container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.inbox-header {
+    margin-bottom: 2rem;
+}
+
+.inbox-header h2 {
+    color: var(--primary);
+    margin: 0;
+    font-weight: 800;
+}
+
+.inbox-header p {
+    color: #636e72;
+    margin: 0.5rem 0 0;
+}
+
+.tabs {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    border-bottom: 2px solid #f1f2f6;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    color: #636e72;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+    margin-bottom: -2px;
+}
+
+.tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: #b2bec3;
+}
+
+.task-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid var(--primary);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 0.75rem;
+}
+
+.task-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #2d3436;
+    margin: 0;
+}
+
+.task-status {
+    display: inline-block;
+    padding: 0.35rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-pending {
+    background: #fffacd;
+    color: #b8860b;
+}
+
+.status-completed {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.status-overdue {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.task-meta {
+    display: flex;
+    gap: 1.5rem;
+    color: #8c98a7;
+    font-size: 0.9rem;
+    margin: 0.75rem 0;
+}
+
+.task-goal {
+    background: rgba(108, 92, 231, 0.08);
+    padding: 0.75rem;
+    border-radius: 8px;
+    margin: 0.75rem 0;
+    color: #2d3436;
+    font-weight: 500;
+}
+
+.task-description {
+    color: #636e72;
+    line-height: 1.6;
+    margin: 0.75rem 0;
+}
+
+.msg-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.msg-card.msg-congrats {
+    border-left: 4px solid var(--success);
+    background: linear-gradient(to right, rgba(0, 184, 148, 0.05), white);
+}
+
+.msg-content h4 {
+    margin: 0;
+    color: var(--primary);
+}
+
+.msg-content p {
+    margin: 0.5rem 0;
+    line-height: 1.6;
+    color: #636e72;
+}
+
+.msg-time {
+    font-size: 0.8rem;
+    color: #8c98a7;
+    margin-top: 0.5rem;
+}
+</style>
+
+<div class="inbox-container">
+    <div class="inbox-header">
+        <h2>Messages & Tasks 📬</h2>
+        <p>Your inbox with messages from team lead and assigned tasks</p>
+    </div>
+
+    <div class="tabs">
+        {% if user.role != 'lead' %}
+        <button class="tab-btn {% if tasks|length > 0 or messages|length == 0 %}active{% endif %}" onclick="switchTab('tasks', event)">
+            Tasks <span style="font-size: 0.85rem; margin-left: 0.4rem;">{{ tasks|length }}</span>
+        </button>
+        {% endif %}
+        <button class="tab-btn {% if user.role == 'lead' or (tasks|length == 0 and messages|length > 0) %}active{% endif %}" onclick="switchTab('messages', event)">
+            Messages <span style="font-size: 0.85rem; margin-left: 0.4rem;">{{ messages|length }}</span>
+        </button>
+    </div>
+
+    <!-- Tasks Tab -->
+    {% if user.role != 'lead' %}
+    <div id="tasks" class="tab-content {% if tasks|length > 0 or messages|length == 0 %}active{% endif %}">
+        {% if not tasks %}
+            <div class="card empty-state">
+                <p>✓ No tasks assigned yet. Keep up the great work!</p>
+            </div>
+        {% endif %}
+        {% for task in tasks %}
+            <div class="task-card">
+                <div class="task-header">
+                    <h3 class="task-title">{{ task.title }}</h3>
+                    <span class="task-status {% if task.status == 'pending' %}status-pending{% elif task.status == 'completed' %}status-completed{% else %}status-overdue{% endif %}">
+                        {{ task.status }}
+                    </span>
+                </div>
+                
+                {% if task.month_goal %}
+                <div class="task-goal">
+                    <strong>🎯 Goal:</strong> {{ task.month_goal }}
+                </div>
+                {% endif %}
+
+                <div class="task-meta">
+                    <span>📅 Assigned: {{ task.created_at.strftime('%b %d, %Y') }}</span>
+                    {% if task.due_date %}
+                    <span>⏰ Due: {{ task.due_date.strftime('%b %d, %Y') }}</span>
+                    {% endif %}
+                </div>
+
+                {% if task.description %}
+                <div class="task-description">
+                    {{ task.description }}
+                </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Messages Tab -->
+    <div id="messages" class="tab-content {% if user.role == 'lead' or (tasks|length == 0 and messages|length > 0) %}active{% endif %}">
+        {% if not messages %}
+            <div class="card empty-state">
+                <p>📭 No messages yet. Outstanding performance will be recognized here!</p>
+            </div>
+        {% endif %}
+        {% for msg in messages %}
+            <div class="msg-card {{ 'msg-congrats' if msg.type == 'congrats' else '' }}">
+                <div class="msg-content">
+                    <h4>From: {{ msg.from }}</h4>
+                    <p>{{ msg.msg }}</p>
+                    <div class="msg-time">Received at {{ msg.time }}</div>
+                </div>
+                <span class="status-tag status-permanent">IMPORTANT</span>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function switchTab(tabName, evt) {
+    const contents = document.querySelectorAll('.tab-content');
+    const buttons = document.querySelectorAll('.tab-btn');
+    
+    contents.forEach(c => c.classList.remove('active'));
+    buttons.forEach(b => b.classList.remove('active'));
+    
+    document.getElementById(tabName).classList.add('active');
+    evt.currentTarget.classList.add('active');
+}
+</script>
+{% endblock %}
+

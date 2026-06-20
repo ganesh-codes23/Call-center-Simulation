@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+.team-header {
+    margin-bottom: 2rem;
+}
+
+.team-header h2 {
+    font-weight: 800;
+    color: var(--primary);
+    margin: 0;
+}
+
+.team-header p {
+    color: #636e72;
+    margin: 0.5rem 0 0;
+}
+
+.employee-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.emp-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+}
+
+.emp-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+}
+
+.emp-name {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #2d3436;
+    margin: 0 0 0.75rem;
+}
+
+.emp-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: #f8fbff;
+    border-radius: 10px;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.emp-stat-label {
+    color: #636e72;
+}
+
+.emp-stat-value {
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.emp-status-badge {
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.status-permanent {
+    background: rgba(0, 184, 148, 0.15);
+    color: #00b894;
+}
+
+.status-probation {
+    background: rgba(243, 156, 18, 0.15);
+    color: #f39c12;
+}
+
+.status-terminated {
+    background: rgba(253, 121, 168, 0.15);
+    color: #fd79a8;
+}
+
+.task-info {
+    background: rgba(108, 92, 231, 0.08);
+    padding: 0.75rem;
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+    color: #2d3436;
+}
+
+.task-info-label {
+    color: #8c98a7;
+    font-weight: 600;
+}
+
+.btn-assign {
+    width: 100%;
+    padding: 0.75rem;
+    background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+
+.btn-assign:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(108, 92, 231, 0.3);
+}
+
+.empty-team {
+    text-align: center;
+    padding: 2rem;
+    color: #b2bec3;
+}
+</style>
+
+<div class="team-header">
+    <h2>Team Performance Overview 👥</h2>
+    <p>Monitor your team's call handling, performance status, and assign tasks with monthly goals.</p>
+</div>
+
+<div class="card">
+    {% if not team_data %}
+        <div class="empty-team">
+            <p>No team members assigned yet. Connect with employees to build your team!</p>
+        </div>
+    {% else %}
+        <div class="employee-grid">
+            {% for emp in team_data %}
+                <div class="emp-card">
+                    <h3 class="emp-name">{{ emp.username }}</h3>
+                    
+                    <div class="emp-status-badge {% if emp.status == 'Permanent' %}status-permanent{% elif emp.status == 'Terminated' %}status-terminated{% else %}status-probation{% endif %}">
+                        {{ emp.status }}
+                    </div>
+                    
+                    <div class="emp-stat">
+                        <span class="emp-stat-label">Calls</span>
+                        <span class="emp-stat-value">{{ emp.total_calls }}</span>
+                    </div>
+                    
+                    <div class="emp-stat">
+                        <span class="emp-stat-label">Performance</span>
+                        <span class="emp-stat-value">{{ emp.percentage }}%</span>
+                    </div>
+                    
+                    <div class="task-info">
+                        <div class="task-info-label">📋 Tasks</div>
+                        <div>{{ emp.completed_tasks }}/{{ emp.total_tasks }} completed</div>
+                    </div>
+                    
+                    <a href="{{ url_for('assign_task', emp_id=emp.id) }}" class="btn-assign">+ Assign Task</a>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+.task-form-container {
+    max-width: 740px;
+    margin: 0 auto;
+}
+
+.task-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.task-header-text h2 {
+    margin: 0;
+    color: var(--primary);
+}
+
+.task-header-text p {
+    color: #636e72;
+    margin: 0.5rem 0 0;
+}
+
+.employee-badge {
+    background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.form-group label {
+    display: block;
+    color: #2d3436;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 0.9rem;
+    border: 2px solid #f1f2f6;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+    color: white;
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(108, 92, 231, 0.3);
+}
+
+.btn-cancel {
+    background: #f1f2f6;
+    color: #2d3436;
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s ease;
+}
+
+.btn-cancel:hover {
+    background: #e8e9ef;
+}
+
+.form-hint {
+    font-size: 0.85rem;
+    color: #8c98a7;
+    margin-top: 0.4rem;
+}
+</style>
+
+<div class="task-form-container">
+    <div class="task-header">
+        <div class="task-header-text">
+            <h2>Assign Monthly Task</h2>
+            <p>Set goals and tasks for {{ employee.username }}</p>
+        </div>
+        <div class="employee-badge">{{ employee.username }}</div>
+    </div>
+
+    <div class="card">
+        <form action="{{ url_for('assign_task', emp_id=employee.id) }}" method="POST">
+            <div class="form-group">
+                <label>Task Title *</label>
+                <input type="text" name="title" placeholder="e.g., Improve customer satisfaction score" required>
+                <div class="form-hint">Give this task a clear, concise name</div>
+            </div>
+
+            <div class="form-group">
+                <label>Task Description</label>
+                <textarea name="description" placeholder="Provide detailed instructions and expectations..."></textarea>
+                <div class="form-hint">Explain what the employee needs to do</div>
+            </div>
+
+            <div class="form-group">
+                <label>Monthly Goal *</label>
+                <input type="text" name="month_goal" placeholder="e.g., Achieve 80% call resolution rate" required>
+                <div class="form-hint">What should be accomplished this month?</div>
+            </div>
+
+            <div class="form-group">
+                <label>Due Date</label>
+                <input type="date" name="due_date">
+                <div class="form-hint">When should this task be completed?</div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">Assign Task</button>
+                <a href="{{ url_for('team') }}" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

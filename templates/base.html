@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CallCentre Pro Simulation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <h1>CallCentre Pro</h1>
+                <p>Simple team operations</p>
+            </div>
+            {% if session.get('user') %}
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('dashboard') }}" class="nav-item nav-dashboard">Dashboard</a>
+                {% if session.get('role') == 'lead' %}
+                    <a href="{{ url_for('team') }}" class="nav-item nav-team">Team</a>
+                {% else %}
+                    <a href="{{ url_for('history') }}" class="nav-item nav-history">History</a>
+                {% endif %}
+                <a href="{{ url_for('inbox') }}" class="nav-item nav-inbox">Inbox</a>
+                <a href="{{ url_for('profile') }}" class="nav-item nav-profile">Profile</a>
+                <a href="{{ url_for('logout') }}" class="nav-item nav-logout">Logout</a>
+            </nav>
+            <div class="profit-card card">
+                <span>Company Profit</span>
+                <strong>{{ company_profit }}</strong>
+            </div>
+            {% endif %}
+        </aside>
+        <main class="container">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>
